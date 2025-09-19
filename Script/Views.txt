@@ -1,0 +1,81 @@
+-- 1. Most Borrowed Books
+CREATE OR REPLACE VIEW v_most_borrowed_books AS
+SELECT b.book_id, b.title, SUM(oi.quantity) AS total_borrowed
+FROM books b
+JOIN order_items oi ON b.book_id = oi.book_id
+GROUP BY b.book_id, b.title
+ORDER BY total_borrowed DESC;
+
+-- 2. Active Borrowed Books
+CREATE OR REPLACE VIEW v_active_borrowed_books AS
+SELECT o.order_id, c.full_name, b.title, o.due_date
+FROM orders o
+JOIN customers c ON o.customer_id = c.customer_id
+JOIN order_items oi ON o.order_id = oi.order_id
+JOIN books b ON oi.book_id = b.book_id
+WHERE o.status = 'BORROWED';
+
+-- 3. Customers with Overdue Books
+CREATE OR REPLACE VIEW v_overdue_customers AS
+SELECT c.customer_id, c.full_name, o.order_id, b.title, o.due_date
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+JOIN order_items oi ON o.order_id = oi.order_id
+JOIN books b ON oi.book_id = b.book_id
+WHERE o.status = 'BORROWED' AND o.due_date < SYSDATE;
+
+-- 4. Books by Publisher
+CREATE OR REPLACE VIEW v_books_by_publisher AS
+SELECT p.name AS publisher_name, b.title, b.price, b.stock
+FROM publishers p
+JOIN books b ON p.publisher_id = b.publisher_id;
+
+-- 5. Books by Author
+CREATE OR REPLACE VIEW v_books_by_author AS
+SELECT a.name AS author_name, b.title, b.price, b.stock
+FROM authors a
+JOIN books b ON a.author_id = b.author_id;
+
+-- 6. Customer Borrowing History
+CREATE OR REPLACE VIEW v_customer_borrow_history AS
+SELECT c.customer_id, c.full_name, o.order_id, o.status, o.order_date, b.title
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+JOIN order_items oi ON o.order_id = oi.order_id
+JOIN books b ON oi.book_id = b.book_id;
+
+-- 7. Revenue per Book
+CREATE OR REPLACE VIEW v_revenue_per_book AS
+SELECT b.title, SUM(oi.quantity * b.price) AS total_revenue
+FROM books b
+JOIN order_items oi ON b.book_id = oi.book_id
+JOIN orders o ON oi.order_id = o.order_id
+WHERE o.status = 'RETURNED'
+GROUP BY b.title;
+
+-- 8. Top 5 Customers by Spending
+CREATE OR REPLACE VIEW v_top_customers AS
+SELECT c.customer_id, c.full_name, SUM(oi.quantity * b.price) AS total_spent
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+JOIN order_items oi ON o.order_id = oi.order_id
+JOIN books b ON oi.book_id = b.book_id
+GROUP BY c.customer_id, c.full_name
+ORDER BY total_spent DESC
+FETCH FIRST 5 ROWS ONLY;
+
+-- 9. Stock Status (Low, Medium, High)
+CREATE OR REPLACE VIEW v_stock_status AS
+SELECT b.book_id, b.title, b.stock,
+       CASE 
+         WHEN b.stock <= 5 THEN 'Low Stock'
+         WHEN b.stock BETWEEN 6 AND 15 THEN 'Medium Stock'
+         ELSE 'High Stock'
+       END AS stock_status
+FROM books b;
+
+-- 10. Borrowed vs Returned Summary
+CREATE OR REPLACE VIEW v_borrow_return_summary AS
+SELECT status, COUNT(*) AS total_orders
+FROM orders
+GROUP BY status;

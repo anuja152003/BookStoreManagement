@@ -1,0 +1,92 @@
+/*
+==========================================================
+ BOOKSTORE / ONLINE LIBRARY SYSTEM
+ Oracle SQL Implementation
+==========================================================
+*/
+
+/* --------------------------------------------------------
+   DROP TABLES (Run carefully in dev environment only)
+-------------------------------------------------------- */
+DROP TABLE order_items CASCADE CONSTRAINTS;
+DROP TABLE orders CASCADE CONSTRAINTS;
+DROP TABLE reviews CASCADE CONSTRAINTS;
+DROP TABLE books CASCADE CONSTRAINTS;
+DROP TABLE authors CASCADE CONSTRAINTS;
+DROP TABLE publishers CASCADE CONSTRAINTS;
+DROP TABLE customers CASCADE CONSTRAINTS;
+
+/* --------------------------------------------------------
+   CUSTOMERS
+-------------------------------------------------------- */
+CREATE TABLE customers (
+    customer_id NUMBER PRIMARY KEY,
+    full_name   VARCHAR2(200) NOT NULL,
+    email       VARCHAR2(200) UNIQUE NOT NULL,
+    phone       VARCHAR2(30),
+    created_at  TIMESTAMP DEFAULT SYSTIMESTAMP
+);
+CREATE SEQUENCE customers_seq START WITH 1 INCREMENT BY 1;
+
+/* --------------------------------------------------------
+   AUTHORS
+-------------------------------------------------------- */
+CREATE TABLE authors (
+    author_id NUMBER PRIMARY KEY,
+    name      VARCHAR2(200) NOT NULL,
+    bio       CLOB
+);
+CREATE SEQUENCE authors_seq START WITH 1 INCREMENT BY 1;
+
+/* --------------------------------------------------------
+   PUBLISHERS
+-------------------------------------------------------- */
+CREATE TABLE publishers (
+    publisher_id NUMBER PRIMARY KEY,
+    name         VARCHAR2(200) NOT NULL,
+    address      VARCHAR2(500)
+);
+CREATE SEQUENCE publishers_seq START WITH 1 INCREMENT BY 1;
+
+/* --------------------------------------------------------
+   BOOKS
+-------------------------------------------------------- */
+CREATE TABLE books (
+    book_id      NUMBER PRIMARY KEY,
+    title        VARCHAR2(400) NOT NULL,
+    author_id    NUMBER NOT NULL,
+    publisher_id NUMBER NOT NULL,
+    price        NUMBER(10,2),
+    stock        NUMBER DEFAULT 0,
+    created_at   TIMESTAMP DEFAULT SYSTIMESTAMP,
+    CONSTRAINT fk_books_author FOREIGN KEY (author_id) REFERENCES authors(author_id),
+    CONSTRAINT fk_books_publisher FOREIGN KEY (publisher_id) REFERENCES publishers(publisher_id)
+);
+CREATE SEQUENCE books_seq START WITH 1 INCREMENT BY 1;
+
+/* --------------------------------------------------------
+   ORDERS
+-------------------------------------------------------- */
+CREATE TABLE orders (
+    order_id    NUMBER PRIMARY KEY,
+    customer_id NUMBER NOT NULL,
+    order_date  TIMESTAMP DEFAULT SYSTIMESTAMP,
+    status      VARCHAR2(50) DEFAULT 'BORROWED',
+    due_date    DATE,
+    CONSTRAINT fk_orders_customer FOREIGN KEY (customer_id) REFERENCES customers(customer_id)
+);
+CREATE SEQUENCE orders_seq START WITH 1 INCREMENT BY 1;
+
+/* --------------------------------------------------------
+   ORDER ITEMS
+-------------------------------------------------------- */
+CREATE TABLE order_items (
+    order_item_id NUMBER PRIMARY KEY,
+    order_id      NUMBER NOT NULL,
+    book_id       NUMBER NOT NULL,
+    quantity      NUMBER DEFAULT 1,
+    CONSTRAINT fk_orderitem_order FOREIGN KEY (order_id) REFERENCES orders(order_id),
+    CONSTRAINT fk_orderitem_book FOREIGN KEY (book_id) REFERENCES books(book_id)
+);
+CREATE SEQUENCE order_items_seq START WITH 1 INCREMENT BY 1;
+

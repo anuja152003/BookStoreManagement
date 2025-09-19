@@ -1,0 +1,44 @@
+1. Index on Customer Email
+CREATE UNIQUE INDEX idx_customers_email ON customers(email);
+
+
+Body/Explanation:
+This ensures fast lookup of customers by email (commonly used for login or searching). The UNIQUE constraint also prevents duplicate emails.
+
+2. Index on Book Title
+CREATE INDEX idx_books_title ON books(title);
+
+
+Body/Explanation:
+Helps in quickly finding books when searching/filtering by title (e.g., WHERE title LIKE 'Harry Potter%').
+
+3. Index on Orders Status
+CREATE INDEX idx_orders_status ON orders(status);
+
+
+Body/Explanation:
+Optimizes queries filtering on BORROWED / RETURNED status (e.g., overdue books, active loans, returned history).
+
+4. Index on Orders Due Date
+CREATE INDEX idx_orders_due_date ON orders(due_date);
+
+
+Body/Explanation:
+Improves performance for checking overdue books (queries with WHERE due_date < SYSDATE).
+
+5. Composite Index on Orders (Customer + Status)
+CREATE INDEX idx_orders_customer_status ON orders(customer_id, status);
+
+
+Body/Explanation:
+Boosts performance for queries that fetch customer borrowing history with filtering by status (e.g., "show all BORROWED books of Customer X").
+
+✅ With these 5, your system will cover:
+
+Authentication/search (email)
+
+Book search (title)
+
+Borrowing reports (status, due date)
+
+Customer history (composite index)
